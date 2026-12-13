@@ -8,7 +8,7 @@
 [![Focus](https://img.shields.io/badge/Focus-Threat%20Hunting-243B53?style=flat-square)](https://attack.mitre.org/)
 [![MITRE ATT%26CK](https://img.shields.io/badge/MITRE-ATT%26CK-6B4EFF?style=flat-square)](https://attack.mitre.org/)
 
-[Browse Hunting Queries](CrowdStrike/) ·
+[Browse Hunting Queries](CrowdStrike/) ·Emerging_Threats
 
 </div>
 
