@@ -25,16 +25,6 @@ It brings together practical hunting queries, investigation guidance, detection 
 ## Explore the repository
 [Emerging Threats](./Emerging_Threats/) | Adding On-going Active Exploits Detection Queries.
 
-## Using a query
-
-1. Open **[CrowdStrike/](CrowdStrike/)** and choose a relevant category.
-2. Read the hunt description, objective, and data requirements.
-3. Review the query and adapt it to your Falcon environment.
-4. Run it within an authorised environment and investigate the results.
-5. Tune the logic based on telemetry availability and expected false positives.
-
-Start with the [Getting Started guide](Documentation/GETTING-STARTED.md) and follow the [Query Documentation Standards](Documentation/QUERY-STANDARDS.md).
-
 ## Query quality and validation
 
 A query is most useful when its purpose and limitations are clear. Where applicable, entries should document:
