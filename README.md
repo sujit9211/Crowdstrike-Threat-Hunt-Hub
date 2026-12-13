@@ -1,4 +1,4 @@
-CrowdStrike Threat Hunt Hub
+**CrowdStrike Threat Hunt Hub**
 
 A personal knowledge base for CrowdStrike Falcon threat hunting, detection engineering, and security investigations.
 
