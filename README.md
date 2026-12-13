@@ -25,24 +25,6 @@ It brings together practical hunting queries, investigation guidance, detection 
 ## Explore the repository
 [Emerging Threats](./Emerging_Threats/) | Adding On-going Active Exploits Detection Queries.
 
-## Hunting coverage
-
-Queries are grouped into the following areas:
-
-| Area | Hunting focus |
-|---|---|
-| Endpoint | Suspicious endpoint activity and behavioural indicators |
-| Process execution | Process chains, command lines, and unusual execution |
-| PowerShell | Script execution and potentially suspicious PowerShell activity |
-| Network | Network connections and unusual communication patterns |
-| Persistence | Services, scheduled tasks, registry changes, and other persistence methods |
-| Lateral movement | Remote access and movement between systems |
-| Privilege escalation | Unexpected privilege changes and elevation behaviour |
-| Ransomware | Behaviours commonly associated with ransomware activity |
-| Webshells | Suspicious web-server processes and webshell-related activity |
-| Cloud | Cloud-related activity and security investigations |
-| Threat intelligence | IOC-based hunting and threat-context enrichment |
-
 ## Using a query
 
 1. Open **[CrowdStrike/](CrowdStrike/)** and choose a relevant category.
