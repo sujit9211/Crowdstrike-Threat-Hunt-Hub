@@ -1,0 +1,43 @@
+site_name: CrowdStrike Threat Hunt Hub
+site_description: Community-maintained CrowdStrike threat hunting documentation
+site_url: https://YOUR-USERNAME.github.io/crowdstrike-threat-hunt-hub/
+repo_url: https://github.com/YOUR-USERNAME/crowdstrike-threat-hunt-hub
+repo_name: YOUR-USERNAME/crowdstrike-threat-hunt-hub
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: README.md
+  - Getting Started: Documentation/GETTING-STARTED.md
+  - Query Standards: Documentation/QUERY-STANDARDS.md
+  - Repository Structure: Documentation/REPOSITORY-STRUCTURE.md
+  - CrowdStrike:
+      - Endpoint Hunting: CrowdStrike/Endpoint-Hunting/README.md
+      - Process Execution: CrowdStrike/Process-Execution/README.md
+      - PowerShell: CrowdStrike/PowerShell/README.md
+      - Network Hunting: CrowdStrike/Network-Hunting/README.md
+      - Persistence: CrowdStrike/Persistence/README.md
+      - Lateral Movement: CrowdStrike/Lateral-Movement/README.md
+      - Privilege Escalation: CrowdStrike/Privilege-Escalation/README.md
+      - Ransomware: CrowdStrike/Ransomware/README.md
+      - Webshell Detection: CrowdStrike/Webshell-Detection/README.md
+      - Cloud Security: CrowdStrike/Cloud-Security/README.md
+      - Threat Intelligence: CrowdStrike/Threat-Intelligence/README.md
+  - Playbooks: Playbooks/README.md
+  - MITRE ATT&CK: MITRE-ATTACK/README.md
+  - Resources: Resources/README.md
+  - Contributing: CONTRIBUTING.md
+  - Disclaimer: DISCLAIMER.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
