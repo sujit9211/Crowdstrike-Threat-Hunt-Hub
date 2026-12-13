@@ -8,7 +8,7 @@
 [![Focus](https://img.shields.io/badge/Focus-Threat%20Hunting-243B53?style=flat-square)](https://attack.mitre.org/)
 [![MITRE ATT%26CK](https://img.shields.io/badge/MITRE-ATT%26CK-6B4EFF?style=flat-square)](https://attack.mitre.org/)
 
-[Browse Hunting Queries](CrowdStrike/) · [Documentation](Documentation/) · [Investigation Playbooks](Playbooks/) · [Wiki](https://github.com/sujit9211/Crowdstrike-Threat-Hunt-Hub/wiki)
+[Browse Hunting Queries](CrowdStrike/) ·
 
 </div>
 
