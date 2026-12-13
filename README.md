@@ -23,16 +23,7 @@ It brings together practical hunting queries, investigation guidance, detection 
 > This is a personal knowledge base and research project. It is not an official CrowdStrike project.
 
 ## Explore the repository
-
-| Section | What it contains |
-|---|---|
-| **[Hunting Queries](CrowdStrike/)** | Queries organised by security use case and hunting category |
-| **[Playbooks](Playbooks/)** | Investigation workflows and response guidance |
-| **[MITRE ATT&CK](MITRE-ATTACK/)** | Technique references and ATT&CK mappings |
-| **[Documentation](Documentation/)** | Getting started, repository structure, and query standards |
-| **[Resources](Resources/)** | Supporting technical references and research |
-| **[Templates](templates/)** | Reusable formats for documenting hunts and playbooks |
-| **[Wiki](https://github.com/sujit9211/Crowdstrike-Threat-Hunt-Hub/wiki)** | Hunting methodology and platform notes |
+[Emerging Threats](./Emerging_Threats/) | Adding On-going Active Exploits Detection Queries.
 
 ## Hunting coverage
 
