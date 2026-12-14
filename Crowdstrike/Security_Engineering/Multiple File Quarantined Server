@@ -1,0 +1,63 @@
+// Build server inventory from the last 3 days
+defineTable(
+    name="ServerInventory",
+    start=3d,
+    query={
+        #repo="sensor_metadata"
+        | Version=/Server/
+        | groupBy(ComputerName, function=selectLast(Version), limit=max)
+    },
+    include=[ComputerName, Version]
+)
+
+// Detect quarantine activity on servers
+| #event_simpleName=QuarantinedFileState
+| QuarantinedFileState="1"
+| SHA256HashData=*
+
+// Match server inventory
+| match(file="ServerInventory", field=ComputerName, column=ComputerName, strict=true)
+
+// Identify quarantine source
+| case {
+    IsOnRemovableDisk="1" | QuarantineSource := "USB / Removable Media";
+    IsOnRemovableDisk="0" | QuarantineSource := "Host / Local Disk";
+    * | QuarantineSource := "Unknown"
+}
+
+// Original bucket logic - unchanged
+| time:hour(as=hour)
+| time:dayOfMonth(as=day)
+| format(format="%s-%s", field=[hour,day], as=day_time)
+
+// Aggregate quarantine activity by server and source
+| groupBy(
+    [ComputerName, QuarantineSource],
+    function=[
+        count(day_time, as=hour_buckets, distinct=true),
+        count(as=TotalQuarantines),
+        count(field=aid, distinct=true, as=AffectedSystems),
+        count(field=SHA256HashData, distinct=true, as=Hash_count),
+        count(field=FileName, distinct=true, as=Filename_count),
+        collect([Version, SHA256HashData, LocalAddressIP4, FileName, IsOnRemovableDisk], separator=",", limit=100),
+        min(@timestamp, as=FirstSeen),
+        max(@timestamp, as=LastSeen)
+    ],
+    limit=max
+)
+
+// Optional alert conditions
+| Hash_count >1 OR hour_buckets > 2
+
+// Format timestamps
+| FirstObserved := formatTime(field=FirstSeen, format="%F %T %Z")
+| LastObserved := formatTime(field=LastSeen, format="%F %T %Z")
+
+// Display results
+| table(
+    [ComputerName, Version, QuarantineSource, AffectedSystems,
+     Filename_count, hour_buckets, Hash_count, TotalQuarantines,
+     LocalAddressIP4, FirstObserved, LastObserved,
+     FileName, SHA256HashData],
+    limit=max
+)
