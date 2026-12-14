@@ -1,0 +1,34 @@
+// Linux sensor heartbeat monitoring
+// Optional WSL detection: comment out defineTable and match to disable.
+
+defineTable(
+  query={    #event_simpleName=SensorHeartbeat    | event_platform=Win    | groupBy(ComputerName, limit=max)    | OS_Detection := "Windows Host - Possible WSL"  },
+  include=[ComputerName, OS_Detection],  name="WindowsHosts" 
+          )
+
+// Get latest Linux sensor heartbeat
+| #event_simpleName=SensorHeartbeat | event_platform=Lin
+
+// Identify Linux sensors also reporting as Windows (possible WSL)
+| match(file="WindowsHosts", field=ComputerName, strict=false)
+
+// Calculate last reporting time per sensor
+| groupBy(    [aid, ComputerName],    function=[      max(@ingesttimestamp, as=LastSeen),      selectLast([AgentVersion, OS_Detection,IP_address])    ],    limit=max  )
+// Calculate hours since last heartbeat
+| HoursOffline := (now() - LastSeen) / duration(1h)
+
+// Enable for sensors offline more than 24 hours
+ //| HoursOffline >= 24
+
+// Assign reporting status
+| Status := if(    HoursOffline >= 24,    then="Not Reporting >24h",
+           else="Reporting Normally"   )
+
+// Format output
+| LastReported := formatTime(field=LastSeen, format="%F %T %Z")
+| rename(field=aid, as=AgentID)
+| rename(field=ComputerName, as=Hostname)
+| rename(field=LocalIP, as=IP_address)
+| rename(field=OS_Detection, as=WindowsHeartbeat)
+
+| table(    [AgentID, Hostname,IP_address, SensorVersion, WindowsHeartbeat,     LastReported, HoursOffline, Status],    limit=max  )
