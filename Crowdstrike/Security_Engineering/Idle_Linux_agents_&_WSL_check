@@ -13,7 +13,7 @@ defineTable(
 | match(file="WindowsHosts", field=ComputerName, strict=false)
 
 // Calculate last reporting time per sensor
-| groupBy(    [aid, ComputerName],    function=[      max(@ingesttimestamp, as=LastSeen),      selectLast([AgentVersion, OS_Detection,IP_address])    ],    limit=max  )
+| groupBy(    [aid, ComputerName],    function=[      max(@ingesttimestamp, as=LastSeen),      selectLast([AgentVersion, OS_Detection,LocalIP])    ],    limit=max  )
 // Calculate hours since last heartbeat
 | HoursOffline := (now() - LastSeen) / duration(1h)
 
