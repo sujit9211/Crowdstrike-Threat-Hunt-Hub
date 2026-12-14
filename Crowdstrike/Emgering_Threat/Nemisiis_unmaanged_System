@@ -1,0 +1,78 @@
+defineTable(
+  query={
+   // Identify systems reporting CrowdStrike heartbeats in the last 24 hours
+#event_simpleName=SensorHeartbeat
+| test(@timestamp >= now() - duration("1d"))
+
+// Identify operating system
+| case {
+    event_platform=Win | OperatingSystem := "Windows";    event_platform=Lin | OperatingSystem := "Linux";    * | OperatingSystem := "Other"
+  }
+
+// Confirm CrowdStrike sensor reporting
+| CS_Status := "Installed - Reporting"
+
+// Consolidate by hostname, IP, and operating system
+| groupBy(    [ComputerName, LocalIP, OperatingSystem, CS_Status],    function=[      max(@timestamp, as=LastSeen)  ], limit=max  )
+// Format last heartbeat
+| LastReported := formatTime(field=LastSeen, format="%F %T %Z")
+
+  },
+  include=[ComputerName, LocalIP, OperatingSystem, CS_Status],  name="CS_Status_24hour")
+// NemesIIS (CVE-2026-142748) Exploitation Detection
+
+| #event.module = ngfw
+| Vendor.Type = THREAT
+
+// Match known NemesIIS exploit patterns in raw network logs.
+| @rawstring=/netfx4-aspnet_webadmin|WinSxS|Shared(?:\+|%20|\s)+Sub|%e2%80%a8|%e2%80%a9|%ef%bc%|HttpContext\.Current|AppDomainAppPath|MachineName|WScript\.Shell|X-NemesIIS|X-Marker|nemesiis|__ctrl|ValidationKey|DecryptionKey|machineKey/i
+
+// Decode the URL. Replace url.original with your environment's URL field.
+| urlDecode(field="url.original", as="DecodedURL")
+
+// Classify the exploit stage and potential severity.
+| case {
+ DecodedURL=/WScript\.Shell|CreateObject|\.Exec\(|cmd\.exe|powershell|Process\.Start/i | Stage:="command-execution" | Severity:="Critical";
+ DecodedURL=/ValidationKey|DecryptionKey|machineKey|web\.config/i | Stage:="key-theft-attempt" | Severity:="Critical";
+ DecodedURL=/AppDomainAppPath|PhysicalApplicationPath/i | Stage:="application-path-discovery" | Severity:="High";
+ DecodedURL=/Environment\.MachineName|NEMESIIS-RCE/i | Stage:="hostname-discovery" | Severity:="High";
+ DecodedURL=/X-NemesIIS|X-Marker|nemesiis|Response\.Write|AppendHeader/i | Stage:="rce-confirmation-probe" | Severity:="High";
+ DecodedURL=/Shared\s+Sub\s+New|Sub\s+R\(__ctrl\)|#Const\s+P=1/i | Stage:="code-injection" | Severity:="High";
+ DecodedURL=/WinSxS|netfx4-aspnet_webadmin|default\.aspx/i | Stage:="exploit-path" | Severity:="Medium";
+ * | Stage:="other-suspicious" | Severity:="Medium";
+}
+
+// Identify what the attacker attempted to execute or retrieve.
+| case {
+ DecodedURL=/whoami/i | ExploitAction:="Execute whoami";
+ DecodedURL=/AppDomainAppPath/i | ExploitAction:="Retrieve application physical path";
+ DecodedURL=/MachineName/i | ExploitAction:="Retrieve server hostname";
+ DecodedURL=/ValidationKey|DecryptionKey|machineKey/i | ExploitAction:="Access ASP.NET machine keys";
+ DecodedURL=/X-NemesIIS|X-Marker/i | ExploitAction:="Set HTTP response marker";
+ DecodedURL=/Response\.Write|\.Write\(/i | ExploitAction:="Write execution marker to response";
+ * | ExploitAction:="ASP.NET exploit attempt";
+}
+
+// Provide supporting evidence from the decoded payload.
+| case {
+ DecodedURL=/WScript\.Shell.*whoami/i | ExploitEvidence:="CreateObject(WScript.Shell).Exec(whoami).StdOut.ReadAll";
+ DecodedURL=/AppDomainAppPath/i | ExploitEvidence:="System.Web.HttpRuntime.AppDomainAppPath";
+ DecodedURL=/MachineName/i | ExploitEvidence:="System.Environment.MachineName";
+ DecodedURL=/ValidationKey|DecryptionKey|machineKey/i | ExploitEvidence:="ASP.NET machine-key reference";
+ DecodedURL=/X-NemesIIS/i | ExploitEvidence:="HttpContext.Current.Response.Headers(X-NemesIIS)";
+ DecodedURL=/X-Marker/i | ExploitEvidence:="HttpContext.Current.Response.Headers(X-Marker)";
+ DecodedURL=/Response\.Write|\.Write\(/i | ExploitEvidence:="HttpContext.Current.Response.Write";
+ DecodedURL=/Shared\s+Sub\s+New/i | ExploitEvidence:="Injected VB.NET Shared Sub New";
+ DecodedURL=/WinSxS|netfx4-aspnet_webadmin/i | ExploitEvidence:="ASP.NET WinSxS compilation-path targeting";
+ * | ExploitEvidence:="Suspicious ASP.NET request";
+}
+
+// Extract attacker-targeted architecture and ASP.NET build, if present.
+| regex(field=DecodedURL, regex="_(?<TargetArchitecture>x86|amd64)_netfx4-aspnet_webadmin", flags="i", strict=false)
+| regex(field=DecodedURL, regex="_(?<ASPNetBuild>4\\.0\\.\\d+\\.\\d+)_none_", strict=false)
+ 
+// Match Table
+| match(file="CS_Status_24hour", field=[destination.address],column=LocalIP,strict=false)
+
+// Aggregate detections. Adjust Vendor.* fields for other log sources.
+| groupBy([Vendor.destination_zone, destination.address,ComputerName, LocalIP, OperatingSystem, CS_Status], function=[count(as=IOC_hit), min(@timestamp, as=FirstSeen), max(@timestamp, as=LastSeen), collect([Severity, Stage, ExploitAction, ExploitEvidence, destination.port,Vendor.action,Vendor.threat_id, Vendor.ThreatName,source.address, Vendor.SourceZone, TargetArchitecture, ASPNetBuild, url.original, DecodedURL], limit=100)], limit=max)
