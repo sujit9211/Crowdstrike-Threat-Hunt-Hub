@@ -25,7 +25,7 @@ defineTable(
 | Vendor.Type = THREAT
 
 // Match known NemesIIS exploit patterns in raw network logs.
-| @rawstring=/netfx4-aspnet_webadmin|WinSxS|Shared(?:\+|%20|\s)+Sub|%e2%80%a8|%e2%80%a9|%ef%bc%|HttpContext\.Current|AppDomainAppPath|MachineName|WScript\.Shell|X-NemesIIS|X-Marker|nemesiis|__ctrl|ValidationKey|DecryptionKey|machineKey/i
+| @rawstring=/netfx4-aspnet_webadmin|WinSxS|Shared(?:\+|%20|\s)+Sub|%e2%80%a8|%e2%80%a9|HttpContext\.Current|AppDomainAppPath|MachineName|WScript\.Shell|X-NemesIIS|X-Marker|nemesiis|__ctrl|ValidationKey|DecryptionKey|machineKey/i
 
 // Decode the URL. Replace url.original with your environment's URL field.
 | urlDecode(field="url.original", as="DecodedURL")
