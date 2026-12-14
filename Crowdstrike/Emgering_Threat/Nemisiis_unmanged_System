@@ -13,12 +13,12 @@ defineTable(
 | CS_Status := "Installed - Reporting"
 
 // Consolidate by hostname, IP, and operating system
-| groupBy(    [ComputerName, LocalIP, OperatingSystem, CS_Status],    function=[      max(@timestamp, as=LastSeen)  ], limit=max  )
+| groupBy(    [ComputerName, aip, OperatingSystem, CS_Status],    function=[      max(@timestamp, as=LastSeen)  ], limit=max  )
 // Format last heartbeat
 | LastReported := formatTime(field=LastSeen, format="%F %T %Z")
 
   },
-  include=[ComputerName, LocalIP, OperatingSystem, CS_Status],  name="CS_Status_24hour")
+  include=[ComputerName, aip, OperatingSystem, CS_Status],  name="CS_Status_24hour")
 // NemesIIS (CVE-2026-142748) Exploitation Detection
 
 | #event.module = ngfw
@@ -72,7 +72,7 @@ defineTable(
 | regex(field=DecodedURL, regex="_(?<ASPNetBuild>4\\.0\\.\\d+\\.\\d+)_none_", strict=false)
  
 // Match Table
-| match(file="CS_Status_24hour", field=[destination.address],column=LocalIP,strict=false)
+| match(file="CS_Status_24hour", field=[destination.address],column=aip,strict=false)
 
 // Aggregate detections. Adjust Vendor.* fields for other log sources.
-| groupBy([Vendor.destination_zone, destination.address,ComputerName, LocalIP, OperatingSystem, CS_Status], function=[count(as=IOC_hit), min(@timestamp, as=FirstSeen), max(@timestamp, as=LastSeen), collect([Severity, Stage, ExploitAction, ExploitEvidence, destination.port,Vendor.action,Vendor.threat_id, Vendor.ThreatName,source.address, Vendor.SourceZone, TargetArchitecture, ASPNetBuild, url.original, DecodedURL], limit=100)], limit=max)
+| groupBy([Vendor.destination_zone, destination.address,ComputerName, aip, OperatingSystem, CS_Status], function=[count(as=IOC_hit), min(@timestamp, as=FirstSeen), max(@timestamp, as=LastSeen), collect([Severity, Stage, ExploitAction, ExploitEvidence, destination.port,Vendor.action,Vendor.threat_id, Vendor.ThreatName,source.address, Vendor.SourceZone, TargetArchitecture, ASPNetBuild, DecodedURL], limit=100)], limit=max)
